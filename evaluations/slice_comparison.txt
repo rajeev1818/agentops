@@ -1,0 +1,9 @@
+Offline scripted comparison | case / expected / direct / tools
+golden ('READY_FOR_REVIEW', True) ('ESCALATE', None) ('READY_FOR_REVIEW', True)
+late-wording ('READY_FOR_REVIEW', True) ('ESCALATE', None) ('READY_FOR_REVIEW', True)
+check-wording ('READY_FOR_REVIEW', True) ('ESCALATE', None) ('READY_FOR_REVIEW', True)
+71-hours ('ESCALATE', False) ('ESCALATE', None) ('ESCALATE', False)
+72-hours ('READY_FOR_REVIEW', True) ('ESCALATE', None) ('READY_FOR_REVIEW', True)
+unknown-sender ('ESCALATE', None) ('ESCALATE', None) ('ESCALATE', None)
+Disposition + finding: direct 1/6, tools 6/6
+One synthetic family, scripted providers, no live model accuracy measured.

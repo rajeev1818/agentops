@@ -1,14 +1,18 @@
 """AgentOps synthetic support operations project."""
-from agentops.provider import FakeProvider, ProviderRefusalError
+
 
 def main() -> None:
+    from agentops.agent_loop import InvestigationError, ScriptedAgent, investigate
     from agentops.fixtures import GOLDEN_CASE
-    provider = FakeProvider()
 
+    print("Provider: scripted fake")
+    print(f"Case: {GOLDEN_CASE.case_id}")
+    trace: list[dict[str, str]] = []
     try:
-        classification = provider.respond(f"{GOLDEN_CASE.subject}\n{GOLDEN_CASE.body}")
-    except ProviderRefusalError:
-        print("Classification unavailable. Please request human review.")
+        recommendation = investigate(GOLDEN_CASE, ScriptedAgent(GOLDEN_CASE.clock), trace=trace)
+    except InvestigationError as exc:
+        print(f"Human review required: {exc}")
         return
-
-    print(classification.model_dump_json(indent=2))
+    for step in trace:
+        print(f"{step['call_id']} {step['tool']}: {step['outcome']}")
+    print(recommendation.model_dump_json(indent=2))

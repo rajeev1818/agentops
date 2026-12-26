@@ -17,3 +17,42 @@ class Classification(BaseModel):
 class GetOrderArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
     order_reference: str = Field(min_length=1, max_length=64)
+
+
+class GetPolicyArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intent: Intent
+
+
+class Action(StrEnum):
+    SUPPORT_ESCALATION = "SUPPORT_ESCALATION"
+    HUMAN_REVIEW = "HUMAN_REVIEW"
+
+
+class Disposition(StrEnum):
+    READY_FOR_REVIEW = "READY_FOR_REVIEW"
+    ESCALATE = "ESCALATE"
+
+
+class FindingCode(StrEnum):
+    FULFILLMENT_STATUS = "FULFILLMENT_STATUS"
+    TRACKING_STATUS = "TRACKING_STATUS"
+    TRACKING_AGE_HOURS = "TRACKING_AGE_HOURS"
+    STALE_THRESHOLD_HOURS = "STALE_THRESHOLD_HOURS"
+    TRACKING_STALE = "TRACKING_STALE"
+
+
+class Finding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: FindingCode
+    value: str | int | bool
+    evidence_refs: list[str]
+
+
+class Recommendation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intent: Intent
+    order_reference: str | None
+    findings: list[Finding]
+    recommended_action: Action
+    disposition: Disposition

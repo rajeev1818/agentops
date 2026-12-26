@@ -12,7 +12,7 @@ def test_dispatch_returns_scoped_result_and_preserves_call_id() -> None:
     )
     assert result == {
         "call_id": "call-123",
-        "result": {"reference": "ORD-1042", "fulfillment_status": "SHIPPED"},
+        "result": {"order_id": "order-a-1", "version": 1, "reference": "ORD-1042", "fulfillment_status": "SHIPPED"},
     }
 
 
