@@ -1,5 +1,5 @@
 from enum import StrEnum
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 class Intent(StrEnum):
     DELIVERY_DELAY = "DELIVERY_DELAY"
@@ -12,3 +12,8 @@ class Classification(BaseModel):
     model_config = ConfigDict(extra="forbid")
     intent: Intent
     order_reference: str | None
+
+
+class GetOrderArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    order_reference: str = Field(min_length=1, max_length=64)
