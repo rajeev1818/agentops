@@ -104,7 +104,7 @@ def test_provider_cannot_modify_stored_evidence() -> None:
     class TamperedHistory(ScriptedAgent):
         def next_response(self, history):
             if len(history) == 3:
-                history[1].response["result"]["tracking_ref"] = "invented"
+                history[1].response["evidence_refs"]["last_update"] = "invented"
             return super().next_response(history)
 
     with pytest.raises(InvestigationError, match="INVALID_EVIDENCE"):

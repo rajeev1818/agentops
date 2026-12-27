@@ -59,8 +59,8 @@ class ScriptedAgent:
                 code=FindingCode.TRACKING_STALE,
                 value=is_stale,
                 evidence_refs=[
-                    f"tracking:{tracking['tracking_ref']}:last_update",
-                    f"policy:{policy['policy_id']}:v{policy['version']}:stale_threshold_hours",
+                    history[1].response["evidence_refs"]["last_update"],
+                    history[2].response["evidence_refs"]["stale_threshold_hours"],
                 ],
             )
 
@@ -87,12 +87,12 @@ def _valid_recommendation(
     response: Recommendation, history: list[ToolObservation], case: GoldenCase
 ) -> bool:
     # This slice supports one finding: tracking staleness.
-    results = {item.request.name: item.response["result"] for item in history}
-    if not {"get_order", "get_tracking", "get_policy"} <= results.keys():
+    observations = {item.request.name: item.response for item in history}
+    if not {"get_order", "get_tracking", "get_policy"} <= observations.keys():
         return False
-    order = results["get_order"]
-    tracking = results["get_tracking"]
-    policy = results["get_policy"]
+    order = observations["get_order"]["result"]
+    tracking = observations["get_tracking"]["result"]
+    policy = observations["get_policy"]["result"]
     if (
         response.intent != Intent.DELIVERY_DELAY
         or response.order_reference != order["reference"]
@@ -110,8 +110,8 @@ def _valid_recommendation(
         return False
     stale = age >= timedelta(hours=policy["stale_threshold_hours"])
     expected_refs = {
-        f"tracking:{tracking['tracking_ref']}:last_update",
-        f"policy:{policy['policy_id']}:v{policy['version']}:stale_threshold_hours",
+        observations["get_tracking"]["evidence_refs"]["last_update"],
+        observations["get_policy"]["evidence_refs"]["stale_threshold_hours"],
     }
     if len(response.findings) != 1:
         return False
@@ -193,6 +193,7 @@ def investigate(
             arguments=response.arguments,
             tenant_id=customer.tenant_id,
             customer_id=customer.customer_id,
+            workflow_intent=Intent.DELIVERY_DELAY
         )
         if trace is not None:
             trace.append({

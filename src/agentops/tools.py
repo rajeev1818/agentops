@@ -1,7 +1,8 @@
 from pydantic import ValidationError
 
 from agentops.fixtures import ORDERS, POLICIES, TRACKING, Order, Policy, Tracking
-from agentops.schemas import GetOrderArgs, GetPolicyArgs
+from agentops.schemas import GetOrderArgs, GetPolicyArgs, Intent
+from agentops.tool_registry import registry
 
 
 def get_order(
@@ -41,25 +42,35 @@ def dispatch_tool(
     *,
     tenant_id: str,
     customer_id: str,
+    version: str = "1.0",
+    workflow_intent: Intent
 ) -> dict:
-    if name not in {"get_order", "get_tracking", "get_policy"}:
+    spec = registry.get(name)
+    if spec is None:
         return {"call_id": call_id, "error": "UNKNOWN_TOOL"}
+    if spec.version != version:
+        return {"call_id": call_id, "error": "UNSUPPORTED_VERSION"}
+    if workflow_intent not in spec.allowed_intents:
+        return {"call_id": call_id, "error": "TOOL_NOT_ALLOWED"}
 
     try:
         args = (
-            GetPolicyArgs.model_validate(arguments)
-            if name == "get_policy"
-            else GetOrderArgs.model_validate(arguments)
+            spec.arguments_schema.model_validate(arguments)
         )
     except ValidationError:
         return {"call_id": call_id, "error": "INVALID_ARGUMENTS"}
 
     if isinstance(args, GetPolicyArgs):
+        if args.intent != workflow_intent:
+            return {"call_id": call_id, "error": "TOOL_NOT_ALLOWED"}
         policy = get_policy(args.intent, tenant_id)
         if policy is None:
             return {"call_id": call_id, "error": "POLICY_UNAVAILABLE"}
         return {
             "call_id": call_id,
+            "evidence_refs": {
+                "stale_threshold_hours": f"policy:{policy.policy_id}:v{policy.version}:stale_threshold_hours",
+            },
             "result": {
                 "policy_id": policy.policy_id,
                 "version": policy.version,
@@ -75,6 +86,9 @@ def dispatch_tool(
     if name == "get_order":
         return {
             "call_id": call_id,
+            "evidence_refs": {
+                "fulfillment_status": f"order:{order.order_id}:v{order.version}:fulfillment_status",
+            },
             "result": {
                 "order_id": order.order_id,
                 "version": order.version,
@@ -88,6 +102,10 @@ def dispatch_tool(
         return {"call_id": call_id, "error": "TRACKING_UNAVAILABLE"}
     return {
         "call_id": call_id,
+        "evidence_refs": {
+            "status": f"tracking:{tracking.tracking_ref}:{tracking.last_update.isoformat()}:status",
+            "last_update": f"tracking:{tracking.tracking_ref}:{tracking.last_update.isoformat()}:last_update",
+        },
         "result": {
             "order_reference": order.reference,
             "tracking_ref": tracking.tracking_ref,
