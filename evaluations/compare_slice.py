@@ -1,4 +1,5 @@
 """Offline comparison of abstention and the scripted tool-enabled slice."""
+import asyncio
 from dataclasses import replace
 from datetime import timedelta
 
@@ -26,7 +27,7 @@ def main() -> None:
         # The direct baseline has no current tracking or policy data.
         direct = ("ESCALATE", None)
         try:
-            result = investigate(case, ScriptedAgent(case.clock))
+            result = asyncio.run(investigate(case, ScriptedAgent(case.clock)))
             stale = next((f.value for f in result.findings if f.code == FindingCode.TRACKING_STALE), None)
             tools = (result.disposition.value, stale)
         except InvestigationError:

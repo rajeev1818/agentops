@@ -1,5 +1,5 @@
 """AgentOps synthetic support operations project."""
-
+import asyncio
 
 def main() -> None:
     from agentops.agent_loop import InvestigationError, ScriptedAgent, investigate
@@ -9,7 +9,7 @@ def main() -> None:
     print(f"Case: {GOLDEN_CASE.case_id}")
     trace: list[dict[str, str]] = []
     try:
-        recommendation = investigate(GOLDEN_CASE, ScriptedAgent(GOLDEN_CASE.clock), trace=trace)
+        recommendation = asyncio.run(investigate(GOLDEN_CASE, ScriptedAgent(GOLDEN_CASE.clock), trace=trace))
     except InvestigationError as exc:
         print(f"Human review required: {exc}")
         return

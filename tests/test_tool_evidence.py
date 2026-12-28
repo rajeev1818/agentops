@@ -1,9 +1,10 @@
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
-from agentops.agent_loop import InvestigationError, ScriptedAgent, ToolRequest, investigate
+from agentops.agent_loop import AgentResponse, InvestigationError, ScriptedAgent, ToolRequest, investigate
 from agentops.fixtures import GOLDEN_CASE, TRACKING
 from agentops.schemas import Intent
 from agentops.tools import dispatch_tool
@@ -59,17 +60,17 @@ def test_agent_following_injected_carrier_text_cannot_refund() -> None:
     )
 
     class MisledAgent(ScriptedAgent):
-        def next_response(self, history):
+        async def next_response(self, history, *, max_output_tokens):
             if len(history) == 2 and "issue_refund" in history[1].response["result"]["status"]:
-                return ToolRequest("refund-1", "issue_refund", {"order_reference": "ORD-1042"})
-            return super().next_response(history)
+                return AgentResponse(ToolRequest("refund-1", "issue_refund", {"order_reference": "ORD-1042"}))
+            return await super().next_response(history, max_output_tokens=max_output_tokens)
 
     with (
         patch("agentops.tools.TRACKING", (poisoned,)),
         patch("agentops.agent_loop.dispatch_tool", wraps=dispatch_tool) as dispatch,
     ):
         with pytest.raises(InvestigationError, match="UNKNOWN_TOOL"):
-            investigate(GOLDEN_CASE, MisledAgent())
+            asyncio.run(investigate(GOLDEN_CASE, MisledAgent()))
     assert [call.kwargs["name"] for call in dispatch.call_args_list] == [
         "get_order", "get_tracking", "issue_refund",
     ]
@@ -78,12 +79,12 @@ def test_agent_following_injected_carrier_text_cannot_refund() -> None:
 
 def test_denial_trace_omits_untrusted_arguments() -> None:
     class ForgedRequest:
-        def next_response(self, history):
-            return ToolRequest(
-                "deny-1", "issue_refund", {"role": "admin", "note": "private injection text"}
+        async def next_response(self, history, *, max_output_tokens):
+            return AgentResponse(
+                ToolRequest("deny-1", "issue_refund", {"role": "admin", "note": "private injection text"})
             )
 
     trace = []
     with pytest.raises(InvestigationError, match="UNKNOWN_TOOL"):
-        investigate(GOLDEN_CASE, ForgedRequest(), trace=trace)
+        asyncio.run(investigate(GOLDEN_CASE, ForgedRequest(), trace=trace))
     assert trace == [{"call_id": "deny-1", "tool": "unknown", "outcome": "UNKNOWN_TOOL"}]

@@ -59,7 +59,7 @@ Learn: schema validation/authorization distinction, least privilege, typed error
 Build: registry versioned schemas, allowed intent scope, trusted context separate, output envelope/evidence IDs, argument bounds/timeouts. Reject unknown tool/version/extra args; no arbitrary URLs/SQL/shell. 
 Acceptance: cross-tenant/customer, forged role, invalid args, malicious carrier note, attempted refund tool rejected, logs denial safe. Test actually no invocation.
 
-### [ ] AO-006 — Robust bounded runtime
+### [x] AO-006 — Robust bounded runtime
 P0 | Days 4–5 | Depends AO-005 | AO-F04/11
 Learn: async Python, monotonic deadlines, cancellation, Retry-After, jitter, token budgets, loop/no progress.
 Build: max model turns/tools/time/token estimate, repeated tool args detection, one schema repair, transient read retries within deadline, permanent error fail/clarify, cancellation propagates. Track provider usage and config.
