@@ -66,6 +66,36 @@ def dispatch_tool(
         policy = get_policy(args.intent, tenant_id)
         if policy is None:
             return {"call_id": call_id, "error": "POLICY_UNAVAILABLE"}
+        if args.intent == Intent.MISSING_TRACKING:
+            return {
+                "call_id": call_id,
+                "evidence_refs": {
+                    "allow_missing_tracking_review": (
+                        f"policy:{policy.policy_id}:v{policy.version}:allow_missing_tracking_review"
+                    ),
+                },
+                "result": {
+                    "policy_id": policy.policy_id,
+                    "version": policy.version,
+                    "intent": policy.intent,
+                    "allow_missing_tracking_review": policy.allow_missing_tracking_review,
+                },
+            }
+        if args.intent == Intent.CANCELLATION_REQUEST:
+            return {
+                "call_id": call_id,
+                "evidence_refs": {
+                    "allow_cancellation_proposal": (
+                        f"policy:{policy.policy_id}:v{policy.version}:allow_cancellation_proposal"
+                    ),
+                },
+                "result": {
+                    "policy_id": policy.policy_id,
+                    "version": policy.version,
+                    "intent": policy.intent,
+                    "allow_cancellation_proposal": policy.allow_cancellation_proposal,
+                },
+            }
         return {
             "call_id": call_id,
             "evidence_refs": {
@@ -88,12 +118,14 @@ def dispatch_tool(
             "call_id": call_id,
             "evidence_refs": {
                 "fulfillment_status": f"order:{order.order_id}:v{order.version}:fulfillment_status",
+                "tracking_ref": f"order:{order.order_id}:v{order.version}:tracking_ref",
             },
             "result": {
                 "order_id": order.order_id,
                 "version": order.version,
                 "reference": order.reference,
                 "fulfillment_status": order.fulfillment_status,
+                "tracking_ref": order.tracking_ref,
             },
         }
 

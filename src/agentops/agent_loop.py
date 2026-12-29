@@ -13,6 +13,7 @@ from agentops.schemas import (
 )
 from agentops.tools import dispatch_tool
 from agentops.token_budget import TokenBudget
+from agentops.recommendation_policy import validate_recommendation
 import asyncio
 from dataclasses import asdict
 import json
@@ -156,55 +157,6 @@ async def retry_read(
             await asyncio.sleep(base_delay + jitter)
 
 
-def _valid_recommendation(
-    response: Recommendation, history: list[ToolObservation], case: GoldenCase
-) -> bool:
-    # This slice supports one finding: tracking staleness.
-    observations = {item.request.name: item.response for item in history}
-    if not {"get_order", "get_tracking", "get_policy"} <= observations.keys():
-        return False
-    order = observations["get_order"]["result"]
-    tracking = observations["get_tracking"]["result"]
-    policy = observations["get_policy"]["result"]
-    if (
-        response.intent != Intent.DELIVERY_DELAY
-        or response.order_reference != order["reference"]
-        or tracking["order_reference"] != order["reference"]
-        or policy["intent"] != Intent.DELIVERY_DELAY
-    ):
-        return False
-
-    try:
-        updated = datetime.fromisoformat(tracking["last_update"])
-        age = case.clock - updated
-    except (ValueError, TypeError):
-        return False
-    if age < timedelta(0):
-        return False
-    stale = age >= timedelta(hours=policy["stale_threshold_hours"])
-    expected_refs = {
-        observations["get_tracking"]["evidence_refs"]["last_update"],
-        observations["get_policy"]["evidence_refs"]["stale_threshold_hours"],
-    }
-    if len(response.findings) != 1:
-        return False
-    finding = response.findings[0]
-    if (
-        finding.code != FindingCode.TRACKING_STALE
-        or type(finding.value) is not bool
-        or finding.value != stale
-        or len(finding.evidence_refs) != len(expected_refs)
-        or set(finding.evidence_refs) != expected_refs
-    ):
-        return False
-
-    expected_action = Action.SUPPORT_ESCALATION if stale else Action.HUMAN_REVIEW
-    expected_disposition = Disposition.READY_FOR_REVIEW if stale else Disposition.ESCALATE
-    return (
-        response.recommended_action == expected_action
-        and response.disposition == expected_disposition
-    )
-
 def estimate_input_tokens(history: list[ToolObservation]) -> int:
     tokens = 0
     for el in history:
@@ -303,7 +255,7 @@ async def investigate(
                     raise InvestigationError("TOKEN_BUDGET_EXCEEDED")
 
                 if isinstance(response, Recommendation):
-                    if not _valid_recommendation(response, history, case):
+                    if not validate_recommendation(response, history, case):
                         raise InvestigationError("INVALID_EVIDENCE")
                     return response
 

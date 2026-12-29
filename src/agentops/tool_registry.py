@@ -15,7 +15,7 @@ registry: dict[str, ToolSpec] = {
         name="get_order",
         version="1.0",
         arguments_schema=GetOrderArgs,
-        allowed_intents=("DELIVERY_DELAY", "ORDER_STATUS", "MISSING_TRACKING"),
+        allowed_intents=("DELIVERY_DELAY", "ORDER_STATUS", "MISSING_TRACKING", "CANCELLATION_REQUEST"),
     ),
     "get_tracking": ToolSpec(
         name="get_tracking",
@@ -27,6 +27,6 @@ registry: dict[str, ToolSpec] = {
         name="get_policy",
         version="1.0",
         arguments_schema=GetPolicyArgs,
-        allowed_intents=("DELIVERY_DELAY",),
+        allowed_intents=("DELIVERY_DELAY", "CANCELLATION_REQUEST", "MISSING_TRACKING"),
     ),
 }

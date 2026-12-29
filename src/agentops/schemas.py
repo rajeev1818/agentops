@@ -6,6 +6,7 @@ class Intent(StrEnum):
     ORDER_STATUS="ORDER_STATUS"
     MISSING_TRACKING="MISSING_TRACKING"
     CANCELLATION_REQUEST="CANCELLATION_REQUEST"
+    RETURN_REFUND_REQUEST = "RETURN_REFUND_REQUEST"
     UNKNOWN="UNKNOWN"
 
 class Classification(BaseModel):
@@ -27,6 +28,8 @@ class GetPolicyArgs(BaseModel):
 class Action(StrEnum):
     SUPPORT_ESCALATION = "SUPPORT_ESCALATION"
     HUMAN_REVIEW = "HUMAN_REVIEW"
+    PROPOSE_CANCELLATION = "PROPOSE_CANCELLATION"
+    RETURN_REFUND_REQUEST = "RETURN_REFUND_REQUEST"
 
 
 class Disposition(StrEnum):
@@ -40,12 +43,13 @@ class FindingCode(StrEnum):
     TRACKING_AGE_HOURS = "TRACKING_AGE_HOURS"
     STALE_THRESHOLD_HOURS = "STALE_THRESHOLD_HOURS"
     TRACKING_STALE = "TRACKING_STALE"
+    TRACKING_REFERENCE = "TRACKING_REFERENCE"
 
 
 class Finding(BaseModel):
     model_config = ConfigDict(extra="forbid")
     code: FindingCode
-    value: str | int | bool
+    value: str | int | bool | None
     evidence_refs: list[str]
 
 

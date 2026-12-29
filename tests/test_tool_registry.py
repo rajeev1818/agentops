@@ -7,9 +7,9 @@ from agentops.tool_registry import registry
 @pytest.mark.parametrize(
     ("name", "schema", "intents"),
     [
-        ("get_order", GetOrderArgs, {"DELIVERY_DELAY", "ORDER_STATUS", "MISSING_TRACKING"}),
+        ("get_order", GetOrderArgs, {"DELIVERY_DELAY", "ORDER_STATUS", "MISSING_TRACKING", "CANCELLATION_REQUEST"}),
         ("get_tracking", GetOrderArgs, {"DELIVERY_DELAY", "MISSING_TRACKING"}),
-        ("get_policy", GetPolicyArgs, {"DELIVERY_DELAY"}),
+        ("get_policy", GetPolicyArgs, {"DELIVERY_DELAY", "CANCELLATION_REQUEST", "MISSING_TRACKING"}),
     ],
 )
 def test_registered_tool_metadata(name: str, schema: type, intents: set[str]) -> None:

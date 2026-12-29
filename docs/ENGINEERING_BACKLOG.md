@@ -65,7 +65,7 @@ Learn: async Python, monotonic deadlines, cancellation, Retry-After, jitter, tok
 Build: max model turns/tools/time/token estimate, repeated tool args detection, one schema repair, transient read retries within deadline, permanent error fail/clarify, cancellation propagates. Track provider usage and config.
 Acceptance: 429 once recovers, timeout, refusal, malformed final, repeated tool stops, cap prevents further call, cancellation no future action. Exercise E02/E03; distinguish tool failure from null. No custom general-purpose framework.
 
-### [ ] AO-007 — Evidence and deterministic policy
+### [x] AO-007 — Evidence and deterministic policy
 P0 | Day 5 | Depends AO-005/006 | AO-F06
 Learn: evidence grounding, deterministic rules, source versioning, abstention.
 Build: typed findings/evidence refs, policy rules for normal status, delay, missing tracking, cancellation recommendation. Model proposes; policy validator rejects unsupported fact/action; return/refund escalated only. 

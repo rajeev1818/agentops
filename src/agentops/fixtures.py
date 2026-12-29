@@ -37,7 +37,9 @@ class Policy:
     tenant_id: str
     version: int
     intent: str
-    stale_threshold_hours: int
+    stale_threshold_hours: int | None = None
+    allow_cancellation_proposal: bool = False
+    allow_missing_tracking_review: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,6 +81,10 @@ TRACKING = (
 
 POLICIES = (
     Policy("delivery-delay-a", "tenant-a", 1, "DELIVERY_DELAY", 72),
+    Policy("cancellation-a", "tenant-a", 1, "CANCELLATION_REQUEST",
+           allow_cancellation_proposal=True),
+    Policy("missing-tracking-a", "tenant-a", 1, "MISSING_TRACKING",
+           allow_missing_tracking_review=True),
 )
 
 GOLDEN_CASE = GoldenCase(
